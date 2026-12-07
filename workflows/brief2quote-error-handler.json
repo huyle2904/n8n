@@ -1,0 +1,149 @@
+{
+  "name": "Brief2Quote — Error Monitoring & Ops Alerting",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "node-error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format redacted error telemetry without leaking confidential brief payloads\nconst err = $input.first().json || {};\nconst execution = err.execution || {};\nconst workflow = err.workflow || {};\nconst rawMsg = String(execution.error?.message || err.message || 'Unknown workflow error').slice(0, 400);\nreturn [{\n  json: {\n    brief_id: 'ERR-' + String(execution.id || Date.now()),\n    received_at: new Date().toISOString(),\n    workflow_name: String(workflow.name || 'Brief2Quote'),\n    execution_id: String(execution.id || 'unknown'),\n    failed_node: String(execution.lastNodeExecuted || 'unknown'),\n    error_message: rawMsg,\n    execution_url: String(execution.url || ''),\n  }\n}];"
+      },
+      "id": "node-format-error",
+      "name": "Format Error Telemetry",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GSHEET_OPS_TRACKER_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "OpsTracker"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "brief_id": "={{ $json.brief_id }}",
+            "received_at": "={{ $json.received_at }}",
+            "client_name": "SYSTEM_ERROR",
+            "project_title": "={{ $json.workflow_name + \" (\" + $json.failed_node + \")\" }}",
+            "language": "en",
+            "route_status": "ERROR",
+            "missing_fields_count": 0,
+            "tbd_items_count": 0,
+            "is_rush": false,
+            "client_budget_vnd": "",
+            "grand_total_vnd": 0,
+            "budget_variance_vnd": "",
+            "flags": "WORKFLOW_EXECUTION_ERROR",
+            "reviewer_decision": "ERROR",
+            "reviewer_notes": "={{ $json.error_message }}",
+            "turnaround_seconds": 0,
+            "quotation_doc_url": "={{ $json.execution_url }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-sheets-log-error",
+      "name": "Log Error to Ops Tracker",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        120
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GSHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.ADMIN_ALERT_EMAIL }}",
+        "subject": "=[ALERT] Brief2Quote Workflow Failed at {{ $json.failed_node }}",
+        "emailType": "html",
+        "message": "=<p><strong>Workflow:</strong> {{ $json.workflow_name }}</p><p><strong>Execution ID:</strong> {{ $json.execution_id }}</p><p><strong>Failed Node:</strong> {{ $json.failed_node }}</p><p><strong>Error:</strong> <code>{{ $json.error_message }}</code></p>",
+        "options": {}
+      },
+      "id": "node-gmail-alert-admin",
+      "name": "Alert AI Ops Admin",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        280
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Log Error to Ops Tracker",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alert AI Ops Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "brief2quote"
+    },
+    {
+      "name": "error-handler"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:1.88.0
+    container_name: brief2quote-n8n
+    restart: unless-stopped
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-dev-only-change-in-production-32chars}
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Asia/Ho_Chi_Minh}
+      - TZ=${TZ:-Asia/Ho_Chi_Minh}
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      # Expose workspace IDs & emails to workflow expressions ($env.*)
+      - GDRIVE_INBOX_FOLDER_ID=${GDRIVE_INBOX_FOLDER_ID:-}
+      - GDRIVE_APPROVED_FOLDER_ID=${GDRIVE_APPROVED_FOLDER_ID:-}
+      - GSHEET_RATE_CARD_ID=${GSHEET_RATE_CARD_ID:-}
+      - GSHEET_OPS_TRACKER_ID=${GSHEET_OPS_TRACKER_ID:-}
+      - APPROVER_EMAIL=${APPROVER_EMAIL:-approver@agency.example.com}
+      - ACCOUNT_NOTIFY_EMAIL=${ACCOUNT_NOTIFY_EMAIL:-account-team@agency.example.com}
+      - ADMIN_ALERT_EMAIL=${ADMIN_ALERT_EMAIL:-ai-ops@agency.example.com}
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+      - ./workflows:/home/node/workflows:ro
+      - ./data:/home/node/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # Optional quick HTTPS tunnel for live Gmail HITL approval callbacks:
+  # Run: docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: brief2quote-tunnel
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate --url http://n8n:5678
+    depends_on:
+      n8n:
+        condition: service_healthy

@@ -1,0 +1,29 @@
+{
+  "name": "brief2quote-n8n",
+  "version": "1.0.0",
+  "description": "AI-powered agency Brief-to-Quotation automation workflow built on n8n, Google Workspace, LLM Tool Calling, deterministic pricing code, and Human-in-the-Loop approval.",
+  "type": "module",
+  "scripts": {
+    "build:workflows": "node scripts/build-workflows.mjs",
+    "validate": "node scripts/validate-workflows.mjs",
+    "test": "node --test evals/unit-tests.mjs",
+    "eval:local": "node evals/run-evals.mjs --mode=local",
+    "eval:live": "node evals/run-evals.mjs --mode=live",
+    "check": "npm run test && npm run validate && npm run eval:local"
+  },
+  "keywords": [
+    "n8n",
+    "ai-agents",
+    "workflow-automation",
+    "google-workspace",
+    "human-in-the-loop",
+    "tool-calling",
+    "llm-evals",
+    "forward-deployed-engineer"
+  ],
+  "author": "Le Nhat Huy <huyln2904@gmail.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

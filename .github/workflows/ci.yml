@@ -1,0 +1,28 @@
+name: CI — Tests, Workflow Validation & Evals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run deterministic unit tests (15 tests)
+        run: npm test
+
+      - name: Validate n8n workflow JSONs, zero-drift parity, secret hygiene & VM execution
+        run: npm run validate
+
+      - name: Run 6-scenario end-to-end eval suite (local VM mode)
+        run: npm run eval:local

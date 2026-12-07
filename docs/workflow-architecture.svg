@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" role="img" aria-label="Brief2Quote n8n Workflow Architecture">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #F8FAFC; }
+      .stage-bg { rx: 10; ry: 10; stroke-width: 1.4; }
+      .stage-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+      .node { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.4; rx: 8; ry: 8; }
+      .node-accent { fill: #EFF6FF; stroke: #2563EB; stroke-width: 1.6; rx: 8; ry: 8; }
+      .node-guard { fill: #ECFDF5; stroke: #059669; stroke-width: 1.6; rx: 8; ry: 8; }
+      .node-hitl { fill: #FFFBEB; stroke: #D97706; stroke-width: 1.6; rx: 8; ry: 8; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0F172A; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 10px; fill: #475569; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.5; marker-end: url(#arrow); }
+      .edge-dashed { fill: none; stroke: #64748B; stroke-width: 1.3; stroke-dasharray: 4 3; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1120" height="340" class="bg" rx="12"/>
+
+  <!-- Stage containers -->
+  <rect x="16" y="16" width="210" height="308" class="stage-bg" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="28" y="36" class="stage-title" fill="#334155">1. Intake &amp; Extraction</text>
+
+  <rect x="242" y="16" width="240" height="308" class="stage-bg" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="254" y="36" class="stage-title" fill="#1D4ED8">2. AI Agent &amp; Tool Calling</text>
+
+  <rect x="498" y="16" width="210" height="308" class="stage-bg" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="510" y="36" class="stage-title" fill="#047857">3. Deterministic Code</text>
+
+  <rect x="724" y="16" width="186" height="308" class="stage-bg" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="736" y="36" class="stage-title" fill="#B45309">4. HITL Approval</text>
+
+  <rect x="926" y="16" width="178" height="308" class="stage-bg" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="938" y="36" class="stage-title" fill="#6D28D9">5. Publish &amp; KPIs</text>
+
+  <!-- Stage 1 Nodes -->
+  <rect x="30" y="54" width="182" height="54" class="node"/>
+  <text x="42" y="75" class="lbl">Google Drive Inbox</text>
+  <text x="42" y="92" class="sub">PDF / TXT / GDoc Trigger</text>
+
+  <rect x="30" y="128" width="182" height="54" class="node"/>
+  <text x="42" y="149" class="lbl">Extract Text &amp; Fence</text>
+  <text x="42" y="166" class="sub">&lt;untrusted_client_brief&gt;</text>
+
+  <rect x="30" y="218" width="182" height="54" class="node"/>
+  <text x="42" y="239" class="lbl">Webhook Eval Trigger</text>
+  <text x="42" y="256" class="sub">POST /brief2quote-eval</text>
+
+  <!-- Stage 2 Nodes -->
+  <rect x="260" y="74" width="204" height="72" class="node-accent"/>
+  <text x="274" y="98" class="lbl">Brief Scoping AI Agent</text>
+  <text x="274" y="115" class="sub">Claude / Gemini + EN/VI Extract</text>
+  <text x="274" y="131" class="sub">Maps deliverables to rate_card_id</text>
+
+  <rect x="256" y="182" width="100" height="52" class="node"/>
+  <text x="266" y="203" class="lbl" font-size="11">Rate Card</text>
+  <text x="266" y="219" class="sub">Tool (26 items)</text>
+
+  <rect x="368" y="182" width="100" height="52" class="node"/>
+  <text x="378" y="203" class="lbl" font-size="11">Agency SOP</text>
+  <text x="378" y="219" class="sub">Tool (Rules)</text>
+
+  <rect x="278" y="252" width="168" height="50" class="node"/>
+  <text x="290" y="273" class="lbl" font-size="11">Structured Output</text>
+  <text x="290" y="289" class="sub">Strict JSON Schema Parser</text>
+
+  <!-- Stage 3 Nodes -->
+  <rect x="514" y="74" width="178" height="82" class="node-guard"/>
+  <text x="526" y="96" class="lbl">Pricing Engine (JS)</text>
+  <text x="526" y="113" class="sub">Authoritative Sheet rates</text>
+  <text x="526" y="128" class="sub">Rush +15% | Fee +10% | VAT</text>
+  <text x="526" y="143" class="sub">0% LLM arithmetic</text>
+
+  <rect x="514" y="184" width="178" height="62" class="node-guard"/>
+  <text x="526" y="206" class="lbl">Guardrails &amp; Flags</text>
+  <text x="526" y="223" class="sub">Prompt Injection | Budget Cap</text>
+  <text x="526" y="237" class="sub">CUSTOM_TBD | Director Gate</text>
+
+  <rect x="514" y="264" width="178" height="44" class="node"/>
+  <text x="526" y="284" class="lbl" font-size="11">Dry-Run Eval Mode</text>
+  <text x="526" y="298" class="sub">Respond JSON (CI / Evals)</text>
+
+  <!-- Stage 4 Nodes -->
+  <rect x="738" y="74" width="158" height="72" class="node-hitl"/>
+  <text x="750" y="97" class="lbl">Gmail HITL Wait</text>
+  <text x="750" y="114" class="sub">Send HTML Preview</text>
+  <text x="750" y="130" class="sub">Approve / Revise</text>
+
+  <rect x="738" y="196" width="158" height="62" class="node"/>
+  <text x="750" y="218" class="lbl">Incomplete Brief?</text>
+  <text x="750" y="235" class="sub">Send Clarification Email</text>
+  <text x="750" y="249" class="sub">to Account Team</text>
+
+  <!-- Stage 5 Nodes -->
+  <rect x="940" y="54" width="150" height="58" class="node"/>
+  <text x="952" y="76" class="lbl">Google Docs</text>
+  <text x="952" y="93" class="sub">Formatted Quotation</text>
+
+  <rect x="940" y="134" width="150" height="58" class="node"/>
+  <text x="952" y="156" class="lbl">Account Notify</text>
+  <text x="952" y="173" class="sub">Gmail Link / Revision</text>
+
+  <rect x="940" y="214" width="150" height="58" class="node"/>
+  <text x="952" y="236" class="lbl">Google Sheets</text>
+  <text x="952" y="253" class="sub">KPI &amp; Audit Tracker</text>
+
+  <!-- Connectors -->
+  <path d="M 121 108 L 121 128" class="edge"/>
+  <path d="M 121 218 L 121 182" class="edge"/>
+  <path d="M 212 155 L 236 155 L 236 110 L 260 110" class="edge"/>
+
+  <path d="M 306 182 L 306 146" class="edge-dashed"/>
+  <path d="M 418 182 L 418 146" class="edge-dashed"/>
+  <path d="M 362 252 L 362 146" class="edge-dashed"/>
+
+  <path d="M 464 110 L 514 110" class="edge"/>
+  <path d="M 603 156 L 603 184" class="edge"/>
+  <path d="M 603 246 L 603 264" class="edge-dashed"/>
+
+  <path d="M 692 110 L 738 110" class="edge"/>
+  <path d="M 692 215 L 738 227" class="edge"/>
+
+  <path d="M 896 98 L 918 98 L 918 83 L 940 83" class="edge"/>
+  <path d="M 896 122 L 918 122 L 918 163 L 940 163" class="edge"/>
+  <path d="M 896 227 L 918 227 L 918 243 L 940 243" class="edge"/>
+  <path d="M 1015 112 L 1015 134" class="edge"/>
+  <path d="M 1015 192 L 1015 214" class="edge"/>
+</svg>

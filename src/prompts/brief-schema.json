@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExtractedAgencyBrief",
+  "type": "object",
+  "required": [
+    "client_name",
+    "project_title",
+    "language_detected",
+    "summary",
+    "target_date",
+    "lead_time_days",
+    "location_or_channel",
+    "client_budget_vnd",
+    "requested_deliverables",
+    "missing_fields",
+    "clarifying_questions",
+    "risk_flags"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "client_name": {
+      "type": ["string", "null"],
+      "description": "Client or brand organization name, or null if not stated."
+    },
+    "project_title": {
+      "type": ["string", "null"],
+      "description": "Campaign or event title, or null if not stated."
+    },
+    "language_detected": {
+      "type": "string",
+      "enum": ["en", "vi", "mixed"]
+    },
+    "summary": {
+      "type": "string",
+      "description": "2-3 sentence business summary of the client brief."
+    },
+    "target_date": {
+      "type": ["string", "null"],
+      "description": "ISO YYYY-MM-DD target event/delivery date if confirmed, else null."
+    },
+    "lead_time_days": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Days between brief date and target date if known, else null."
+    },
+    "location_or_channel": {
+      "type": ["string", "null"],
+      "description": "Confirmed venue/city or digital channels, or null if undecided."
+    },
+    "client_budget_vnd": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Stated client budget ceiling in VND integer, or null if unstated."
+    },
+    "requested_deliverables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "brief_item_label",
+          "rate_card_id",
+          "quantity",
+          "duration_multiplier",
+          "match_confidence",
+          "notes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "brief_item_label": { "type": "string" },
+          "rate_card_id": {
+            "type": "string",
+            "description": "Canonical ID from lookup_rate_card (e.g., EVT-001) or CUSTOM_TBD"
+          },
+          "quantity": { "type": "number", "minimum": 1 },
+          "duration_multiplier": { "type": "number", "minimum": 1 },
+          "match_confidence": { "type": "string", "enum": ["high", "medium", "custom"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "clarifying_questions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "risk_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+credentials*.json
+client_secret*.json
+
+# Local n8n runtime storage
+n8n_data/
+.n8n/
+
+# Dependencies & build artifacts
+node_modules/
+tmp/
+dist/
+coverage/
+*.log
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
