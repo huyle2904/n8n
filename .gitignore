@@ -2,17 +2,20 @@
 .env
 .env.local
 .env.*.local
+worker/.dev.vars
 *.pem
 *.key
 credentials*.json
-client_secret*.json
+client_secret_*.json
 
-# Local n8n runtime storage
+# Local n8n & Cloudflare Wrangler runtime storage
 n8n_data/
 .n8n/
+worker/.wrangler/
 
 # Dependencies & build artifacts
 node_modules/
+worker/node_modules/
 tmp/
 dist/
 coverage/

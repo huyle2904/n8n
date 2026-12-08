@@ -14,8 +14,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generateWorkflows } from './build-workflows.mjs';
+import { generateDemoBundle } from './build-demo.mjs';
+import { generateWorkerBundle, generateStandaloneWorker } from '../worker/build-bundle.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -89,7 +91,125 @@ function runEmbeddedNodeCode(jsCode, sandboxGlobals) {
   return vm.runInContext(wrapped, context, { timeout: 3000 });
 }
 
-function main() {
+async function validateDemoSandbox() {
+  const demoFiles = [
+    'docs/index.html',
+    'docs/demo.css',
+    'docs/demo.js',
+    'docs/demo-data-engine.js',
+  ];
+
+  for (const rel of demoFiles) {
+    const abs = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(abs), `Missing required interactive demo file: ${rel}`);
+    const text = fs.readFileSync(abs, 'utf8');
+    assert.ok(
+      !text.includes('../'),
+      `${rel}: relative parent path ("../") is forbidden for GitHub Pages docs/ root compatibility`
+    );
+    for (const re of SECRET_PATTERNS) {
+      assert.ok(!re.test(text), `${rel}: potential secret/personal credential matched ${re}`);
+    }
+  }
+
+  const diskBundle = fs
+    .readFileSync(path.join(ROOT, 'docs/demo-data-engine.js'), 'utf8')
+    .replace(/\r\n/g, '\n');
+  const expectedBundle = generateDemoBundle().replace(/\r\n/g, '\n');
+  assert.equal(
+    diskBundle,
+    expectedBundle,
+    'docs/demo-data-engine.js drifted from src/ & data/ — run `npm run build:demo`'
+  );
+
+  // Dynamically import the browser ES module and verify all 6 scenarios execute cleanly
+  const demoMod = await import(pathToFileURL(path.join(ROOT, 'docs/demo-data-engine.js')).href);
+  assert.ok(Array.isArray(demoMod.RATE_CARD) && demoMod.RATE_CARD.length >= 25, 'Demo RATE_CARD incomplete');
+  assert.equal(demoMod.SCENARIOS.length, 6, 'Demo SCENARIOS must contain all 6 cases');
+  assert.equal(demoMod.OPS_TRACKER_HEADERS.length, 17, 'Demo OPS_TRACKER_HEADERS must contain 17 columns');
+
+  for (const sc of demoMod.SCENARIOS) {
+    const res = demoMod.evaluateBriefAndPrice({
+      extracted: sc.reference_extraction,
+      rateCard: demoMod.RATE_CARD,
+      sop: demoMod.AGENCY_SOP,
+      rawBriefText: sc.raw_brief_text,
+      briefId: `DEMO-CHECK-${sc.id}`,
+    });
+    assert.equal(res.route, sc.assertions.expected_route, `Demo bundle route mismatch on ${sc.id}`);
+    assert.equal(res.requires_human_approval, true, `Demo bundle HITL must remain enforced on ${sc.id}`);
+    const html =
+      res.route === 'NEEDS_CLARIFICATION'
+        ? demoMod.renderClarificationEmailHtml(res)
+        : demoMod.renderQuotationHtml(res);
+    assert.ok(html.includes('<!DOCTYPE html>'), `Demo bundle failed to render HTML for ${sc.id}`);
+  }
+
+  console.log('✔ Interactive demo bundle verified (zero drift, zero ../ paths, 6/6 scenarios executable)');
+}
+
+async function validateWorkerBundle() {
+  const workerFiles = [
+    'worker/wrangler.toml',
+    'worker/DEPLOY.md',
+    'worker/build-bundle.mjs',
+    'worker/dev-server.mjs',
+    'worker/src/index.js',
+    'worker/src/core.js',
+    'worker/src/generated-bundle.js',
+    'worker/dist/worker-standalone.js',
+  ];
+
+  for (const rel of workerFiles) {
+    const abs = path.join(ROOT, rel);
+    assert.ok(fs.existsSync(abs), `Missing required Worker file: ${rel}`);
+    const text = fs.readFileSync(abs, 'utf8');
+    for (const re of SECRET_PATTERNS) {
+      assert.ok(!re.test(text), `${rel}: potential secret/personal credential matched ${re}`);
+    }
+  }
+
+  const wranglerToml = fs.readFileSync(path.join(ROOT, 'worker/wrangler.toml'), 'utf8');
+  assert.ok(
+    !/^\s*GEMINI_API_KEY\s*=/m.test(wranglerToml),
+    'worker/wrangler.toml must never contain a hardcoded GEMINI_API_KEY'
+  );
+
+  const gitignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
+  assert.ok(gitignore.includes('worker/.dev.vars'), '.gitignore must exclude worker/.dev.vars');
+
+  const diskWorkerBundle = fs
+    .readFileSync(path.join(ROOT, 'worker/src/generated-bundle.js'), 'utf8')
+    .replace(/\r\n/g, '\n');
+  const expectedWorkerBundle = generateWorkerBundle().replace(/\r\n/g, '\n');
+  assert.equal(
+    diskWorkerBundle,
+    expectedWorkerBundle,
+    'worker/src/generated-bundle.js drifted from src/ & data/ — run `npm run build:worker`'
+  );
+
+  const diskStandalone = fs
+    .readFileSync(path.join(ROOT, 'worker/dist/worker-standalone.js'), 'utf8')
+    .replace(/\r\n/g, '\n');
+  const expectedStandalone = generateStandaloneWorker().replace(/\r\n/g, '\n');
+  assert.equal(
+    diskStandalone,
+    expectedStandalone,
+    'worker/dist/worker-standalone.js drifted from worker/src/ — run `npm run build:worker`'
+  );
+
+  const workerMod = await import(pathToFileURL(path.join(ROOT, 'worker/src/generated-bundle.js')).href);
+  assert.ok(typeof workerMod.SYSTEM_PROMPT === 'string' && workerMod.SYSTEM_PROMPT.length > 100);
+  assert.ok(Array.isArray(workerMod.VALID_RATE_CARD_IDS) && workerMod.VALID_RATE_CARD_IDS.length >= 25);
+  assert.equal(workerMod.RATE_CARD_CATALOG[0].unit_price_vnd, undefined, 'Worker catalog must omit unit_price_vnd');
+  const lookup = workerMod.lookupRateCard('LED screen');
+  assert.ok(lookup.matches_found >= 1, 'Worker lookupRateCard returned 0 matches for LED screen');
+  assert.equal(workerMod.lookupAgencySop('rush').rush_threshold_days, 7);
+
+  console.log('✔ Cloudflare Worker bundles verified (zero drift, standalone parity, secret hygiene, KV & tools)');
+}
+
+async function main() {
   const mainPath = path.join(ROOT, 'workflows/brief2quote-main.json');
   const errPath = path.join(ROOT, 'workflows/brief2quote-error-handler.json');
 
@@ -211,6 +331,15 @@ function main() {
   assert.equal(errOut[0].json.brief_id, 'ERR-42');
   assert.equal(errOut[0].json.failed_node, 'Brief Scoping AI Agent');
   console.log('✔ All 5 embedded n8n Code / Tool nodes executed cleanly in sandboxed VM');
+
+  // 5. Interactive demo bundle parity, GitHub Pages path safety & execution check
+  await validateDemoSandbox();
+
+  // 6. Cloudflare Worker bundle parity, secret hygiene & tool check
+  await validateWorkerBundle();
 }
 
-main();
+main().catch((err) => {
+  console.error('\n✖ Validation failed:', err);
+  process.exit(1);
+});

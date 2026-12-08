@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brief2Quote — Turn a client brief into a draft quotation</title>
+  <meta name="description" content="Brief2Quote turns client briefs into itemized agency draft quotations with live Gemini AI extraction, deterministic rate-card pricing, and human approval.">
+  <link rel="stylesheet" href="./demo.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-primary">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="22" height="22" rx="6" fill="#16324F"/>
+            <path d="M6.5 7.25H12.75M6.5 11H15.5M6.5 14.75H11.25" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="15" cy="14.75" r="1.6" fill="#93C5FD"/>
+          </svg>
+        </span>
+        <h1 class="brand-title">Brief2Quote</h1>
+      </div>
+      <p class="brand-tagline">Turn a client brief into a draft quotation in seconds.</p>
+      <nav class="header-links" aria-label="Project links">
+        <a href="https://github.com/huyle2904/n8n" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/huyle2904/n8n#readme" target="_blank" rel="noopener noreferrer">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="intake-section" aria-labelledby="step-choose-heading">
+      <div class="section-head">
+        <h2 id="step-choose-heading" class="section-heading">Choose a client brief</h2>
+        <p class="section-sub">Pick a sample brief or paste your own, then generate a draft quotation for review.</p>
+      </div>
+
+      <div id="brief-cards" class="brief-grid" role="radiogroup" aria-label="Client brief options"></div>
+
+      <div class="brief-preview-card">
+        <div class="brief-preview-head">
+          <span class="brief-preview-label">Client brief</span>
+          <button
+            type="button"
+            id="btn-toggle-brief"
+            class="toggle-brief-btn"
+            aria-expanded="false"
+            aria-controls="brief-preview-body"
+          >
+            Expand
+          </button>
+          <span id="custom-char-counter" class="char-counter" hidden>0 / 4,000</span>
+        </div>
+
+        <div id="brief-preview-wrap" class="brief-preview-wrap is-collapsed">
+          <pre id="brief-preview-body" class="brief-preview-body"></pre>
+        </div>
+
+        <div id="custom-brief-wrap" class="custom-brief-wrap" hidden>
+          <textarea
+            id="custom-brief-input"
+            class="custom-brief-textarea"
+            rows="7"
+            maxlength="4000"
+            placeholder="Paste a client brief here (English or Vietnamese) — include client name, project title, target date, venue or channel, requested deliverables, and budget if known."
+            aria-label="Paste your own client brief"
+          ></textarea>
+          <p id="custom-brief-error" class="custom-brief-error" hidden></p>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="btn-generate" class="btn btn-primary btn-generate">
+          <span>Generate quotation</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="process-section" class="process-card" aria-live="polite" hidden>
+      <div class="process-head">
+        <h3 id="process-title" class="process-title">Processing brief</h3>
+        <span id="process-badge" class="process-badge">Live AI</span>
+      </div>
+      <ol id="process-steps" class="process-steps"></ol>
+      <div id="process-footer" class="process-footer" hidden></div>
+    </section>
+
+    <section id="fallback-section" class="fallback-card" aria-live="polite" hidden></section>
+
+    <section id="result-section" class="result-section" aria-live="polite" hidden>
+      <div id="result-summary" class="result-summary"></div>
+      <div id="result-notices" class="result-notices"></div>
+      <div id="result-document" class="document-card"></div>
+      <div id="result-actions" class="approval-card"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p id="honesty-note" class="honesty-note">
+        Live AI: Gemini 2.5 Flash Lite extracts the deliverables; prices and totals are calculated by deterministic code.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

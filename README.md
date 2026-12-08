@@ -4,6 +4,9 @@
 
 **Brief2Quote** is a production-oriented **n8n + Google Workspace + LLM Agent** automation workflow built for integrated communications, event, activation, and production agencies. It turns unstructured English or Vietnamese **Client Briefs** (PDF, TXT, Google Docs) into rate-card-accurate draft **Quotations** with **deterministic pricing code**, **prompt-injection defense**, **Gmail Human-in-the-Loop (HITL) approval**, and automated **Google Sheets KPI tracking**.
 
+> **Live Interactive Demo (No Setup Required):** **[Try Brief2Quote Demo →](https://huyle2904.github.io/n8n/)**  
+> Choose from 6 realistic English and Vietnamese agency client briefs, generate an itemized draft quotation (or client clarification email for incomplete briefs), and try the human-in-the-loop approve/request-changes review flow directly in the browser. Or paste your own brief. Item extraction runs live on Gemini 2.5 Flash Lite through a Cloudflare Worker (`worker/`) that uses the same prompt, schema, rate card and SOP as the n8n workflow; all prices, surcharges, and totals are calculated by the deterministic pricing engine (`src/pricing-engine.js`). If the live AI is unavailable, the 6 samples fall back to the reference extractions from the test suite, clearly labelled.
+
 ![Brief2Quote Workflow Architecture](docs/workflow-architecture.svg)
 
 ---
@@ -56,16 +59,26 @@ All 6 realistic bilingual agency briefs in `data/sample-briefs/` are verified en
 
 ## Quickstart
 
-### 1. Run Tests, Workflow Validation & 6-Scenario Evals Locally (No API Keys Needed)
+### 1. Preview the Interactive Browser Demo Locally
+Open the zero-dependency interactive demo (`docs/index.html`) directly on localhost:
+
+```bash
+npx serve docs
+# or with Python 3:
+python -m http.server -d docs 8080
+```
+If you modify `src/` or `data/`, regenerate the zero-drift browser bundle with `npm run build:demo`.
+
+### 2. Run Tests, Workflow Validation & 6-Scenario Evals Locally (No API Keys Needed)
 Requires Node.js 20+ (zero external npm dependencies):
 
 ```bash
 npm test            # 15 deterministic unit tests (pricing rules, boundaries, XSS escaping, injection defense)
-npm run validate    # Workflow JSON schema, connection integrity, zero-drift parity, secret scan & VM execution
+npm run validate    # Workflow & demo zero-drift parity, connection integrity, secret scan & VM execution
 npm run eval:local  # 6-scenario end-to-end eval harness executing verbatim n8n Code/Tool nodes
 ```
 
-### 2. Run Self-Hosted n8n with Docker Compose
+### 3. Run Self-Hosted n8n with Docker Compose
 ```bash
 cp .env.example .env
 # Fill in your API key & Google Workspace folder/sheet IDs in .env
@@ -100,7 +113,8 @@ npm run eval:live
 │       └── brief-schema.json           # Strict JSON Schema for n8n Structured Output Parser
 ├── scripts/
 │   ├── build-workflows.mjs             # Syncs src/ & data/ into import-ready workflows/*.json
-│   └── validate-workflows.mjs          # Structural, secret-hygiene, zero-drift & Node VM validator
+│   ├── build-demo.mjs                  # Syncs src/, data/ & evals/ into zero-drift docs/demo-data-engine.js
+│   └── validate-workflows.mjs          # Structural, secret-hygiene, zero-drift (workflows + demo) & VM validator
 ├── data/
 │   ├── rate-card.csv                   # 26 realistic HCMC agency line items (Event, Activation, Production, Digital, Creative)
 │   ├── agency-sop.json                 # Agency SOP pricing policy & mandatory brief fields
@@ -111,6 +125,10 @@ npm run eval:live
 │   ├── run-evals.mjs                   # 6-scenario eval harness (--mode=local and --mode=live)
 │   └── expected-assertions.json        # Invariant assertions for all 6 scenarios
 └── docs/
+    ├── index.html                      # Minimal end-user interactive demo (GitHub Pages root)
+    ├── demo.css                        # Editorial light UI stylesheet
+    ├── demo.js                         # Sample brief picker, quotation/clarification view & approval flow
+    ├── demo-data-engine.js             # Auto-generated zero-drift browser ES module (via npm run build:demo)
     ├── user-guide.md                   # Plain-language guide for non-technical Account / Finance / Production teams (EN + VI)
     ├── setup-guide.md                  # GCP OAuth2, Google Sheets/Drive, LLM credentials & Cloudflare Tunnel guide
     └── demo-script-90s.md              # 90-second live demo walkthrough script

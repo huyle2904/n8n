@@ -5,11 +5,15 @@
   "type": "module",
   "scripts": {
     "build:workflows": "node scripts/build-workflows.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
+    "build:worker": "node worker/build-bundle.mjs",
     "validate": "node scripts/validate-workflows.mjs",
     "test": "node --test evals/unit-tests.mjs",
+    "test:worker": "node --test worker/test/worker.test.mjs",
     "eval:local": "node evals/run-evals.mjs --mode=local",
     "eval:live": "node evals/run-evals.mjs --mode=live",
-    "check": "npm run test && npm run validate && npm run eval:local"
+    "worker:dev": "node worker/dev-server.mjs",
+    "check": "npm run test && npm run test:worker && npm run validate && npm run eval:local"
   },
   "keywords": [
     "n8n",

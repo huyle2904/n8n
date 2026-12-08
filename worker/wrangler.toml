@@ -1,0 +1,20 @@
+# Brief2Quote Cloudflare Worker configuration (plain ES module, zero npm dependencies).
+# Used by Cloudflare Workers Builds (GitHub integration) and as reference for Dashboard deployment.
+# NEVER put GEMINI_API_KEY in this file — add it as an encrypted Secret in Cloudflare Dashboard.
+
+name = "brief2quote-api"
+main = "src/index.js"
+compatibility_date = "2026-01-15"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash-lite"
+RATE_LIMIT_PER_MIN = "5"
+DAILY_CAP = "300"
+MAX_BRIEF_CHARS = "4000"
+MAX_TOOL_ROUNDS = "6"
+REQUEST_TIMEOUT_MS = "25000"
+
+# Bind a Workers KV namespace named `QUOTA_KV` in Cloudflare Dashboard (or uncomment with your real ID):
+# [[kv_namespaces]]
+# binding = "QUOTA_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
